@@ -174,7 +174,7 @@ export class VisitorAnalyticsPlugin {
     }
     static startEvaluation(): void {
         if (!VisitorAnalyticsPlugin.evalClientInternal) {
-            VisitorAnalyticsPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION });
+            VisitorAnalyticsPlugin.evalClientInternal = new EvaluationClient({ packageName: PKG_NAME, packageVersion: PKG_VERSION, site: () => VisitorAnalyticsPlugin.licenceHost || null });
             if (VisitorAnalyticsPlugin.statsProvider) VisitorAnalyticsPlugin.evalClientInternal.setStatsProvider(VisitorAnalyticsPlugin.statsProvider);
             VisitorAnalyticsPlugin.evalClientInternal.start();
         }

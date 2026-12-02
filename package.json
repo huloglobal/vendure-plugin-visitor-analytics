@@ -1,6 +1,6 @@
 {
     "name": "@huloglobal/vendure-plugin-visitor-analytics",
-    "version": "0.21.0",
+    "version": "0.21.1",
     "description": "Self-hosted visitor analytics for Vendure storefronts: pageviews, journeys, funnels, UTM attribution, conversion goals and bot filtering, plus abandoned-cart recovery, product recommendations and site-search analytics. Privacy-first defaults.",
     "license": "AGPL-3.0-only",
     "author": "Wayne Garrison <wayne@garrison.me.uk>",
@@ -33,7 +33,7 @@
         "geolite2-redist": "^3.1.4",
         "graphql-tag": "^2.12.7",
         "ua-parser-js": "^1.0.41",
-        "@huloglobal/vendure-licence-sdk": "^0.15.6"
+        "@huloglobal/vendure-licence-sdk": "^0.15.8"
     },
     "peerDependencies": {
         "@nestjs/common": ">=10.0.0",
@@ -42,7 +42,7 @@
         "nodemailer": ">=6.0.0"
     },
     "devDependencies": {
-        "@huloglobal/vendure-licence-sdk": "^0.15.6",
+        "@huloglobal/vendure-licence-sdk": "^0.15.8",
         "@nestjs/common": "^12.0.1",
         "@vendure/core": "3.8.2",
         "typeorm": "^0.3.31",
