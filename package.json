@@ -1,72 +1,75 @@
 {
-    "name": "@huloglobal/vendure-plugin-visitor-analytics",
-    "version": "0.21.1",
-    "description": "Self-hosted visitor analytics for Vendure storefronts: pageviews, journeys, funnels, UTM attribution, conversion goals and bot filtering, plus abandoned-cart recovery, product recommendations and site-search analytics. Privacy-first defaults.",
-    "license": "AGPL-3.0-only",
-    "author": "Wayne Garrison <wayne@garrison.me.uk>",
-    "homepage": "https://huloglobal.com/vendure-plugins/visitor-analytics/",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/huloglobal/vendure-plugin-visitor-analytics.git"
-    },
-    "main": "dist/index.js",
-    "types": "dist/index.d.ts",
-    "files": [
-        "dist",
-        "ui",
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE",
-        "logo.svg",
-        "hulo-global-logo.svg",
-        "hulo-global-logo-light.svg",
-        "hulo-global-logo-dark.svg"
-    ],
-    "scripts": {
-        "build": "tsc -p tsconfig.build.json",
-        "prepublishOnly": "yarn build",
-        "test": "vitest run",
-        "test:watch": "vitest"
-    },
-    "dependencies": {
-        "@maxmind/geoip2-node": "^5.0.0",
-        "geolite2-redist": "^3.1.4",
-        "graphql-tag": "^2.12.7",
-        "ua-parser-js": "^1.0.41",
-        "@huloglobal/vendure-licence-sdk": "^0.15.8"
-    },
-    "peerDependencies": {
-        "@nestjs/common": ">=10.0.0",
-        "@vendure/core": ">=3.5.0 <4.0.0",
-        "typeorm": ">=0.3.0",
-        "nodemailer": ">=6.0.0"
-    },
-    "devDependencies": {
-        "@huloglobal/vendure-licence-sdk": "^0.15.8",
-        "@nestjs/common": "^12.0.1",
-        "@vendure/core": "3.8.2",
-        "typeorm": "^0.3.31",
-        "typescript": "^5.9.3",
-        "vitest": "^2.1.9",
-        "nodemailer": "^6.10.1"
-    },
-    "keywords": [
-        "vendure",
-        "vendure-plugin",
-        "analytics",
-        "web-analytics",
-        "visitor-tracking",
-        "funnel",
-        "session-journey",
-        "utm",
-        "abandoned-cart",
-        "cart-recovery",
-        "product-recommendations",
-        "self-hosted"
-    ],
-    "peerDependenciesMeta": {
-        "nodemailer": {
-            "optional": true
-        }
+  "name": "@huloglobal/vendure-plugin-visitor-analytics",
+  "version": "0.22.0",
+  "description": "Self-hosted visitor analytics for Vendure storefronts: pageviews, journeys, funnels, UTM attribution, conversion goals and bot filtering, plus abandoned-cart recovery, product recommendations and site-search analytics. Privacy-first defaults.",
+  "license": "AGPL-3.0-only",
+  "author": "Wayne Garrison <wayne@garrison.me.uk>",
+  "homepage": "https://huloglobal.com/vendure-plugins/visitor-analytics/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/huloglobal/vendure-plugin-visitor-analytics.git"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "ui",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "logo.svg",
+    "hulo-global-logo.svg",
+    "hulo-global-logo-light.svg",
+    "hulo-global-logo-dark.svg"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "yarn build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@maxmind/geoip2-node": "^5.0.0",
+    "geolite2-redist": "^3.1.4",
+    "graphql-tag": "^2.12.7",
+    "ua-parser-js": "^1.0.41",
+    "@huloglobal/vendure-licence-sdk": "^0.16.0"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=10.0.0",
+    "@vendure/core": ">=3.5.0 <4.0.0",
+    "typeorm": ">=0.3.0",
+    "nodemailer": ">=6.0.0"
+  },
+  "devDependencies": {
+    "@huloglobal/vendure-licence-sdk": "^0.15.8",
+    "@nestjs/common": "^12.0.1",
+    "@vendure/core": "3.8.2",
+    "typeorm": "^0.3.31",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9",
+    "nodemailer": "^6.10.1"
+  },
+  "keywords": [
+    "vendure",
+    "vendure-plugin",
+    "analytics",
+    "web-analytics",
+    "visitor-tracking",
+    "funnel",
+    "session-journey",
+    "utm",
+    "abandoned-cart",
+    "cart-recovery",
+    "product-recommendations",
+    "self-hosted"
+  ],
+  "peerDependenciesMeta": {
+    "nodemailer": {
+      "optional": true
     }
+  },
+  "bugs": {
+    "url": "https://huloglobal.com/support"
+  }
 }

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * The single-file storefront helper the plugin serves at /ees/hulo.js.
  *

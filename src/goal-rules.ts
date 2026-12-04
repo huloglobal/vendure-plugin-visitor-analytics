@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /** Pure goal rules (0.20.0) — no entities, so the unit suite imports them directly. */
 
 export const GOAL_TYPES = ['page', 'form', 'payment'] as const;

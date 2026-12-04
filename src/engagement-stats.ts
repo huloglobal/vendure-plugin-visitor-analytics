@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Decorator-free helpers behind the weekly report, the set-up checklist,
  * the dashboard widget and the usage-stats providers (so they unit-test

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { describe, expect, it, vi } from 'vitest';
 import { cleanRanges, cookielessVisitorId, ipInRange, normaliseEmailAddress, stripPrivateParams, validRange } from './privacy-utils';
 import { DEFAULT_VA_SETTINGS, sanitiseSettings } from './va-settings';

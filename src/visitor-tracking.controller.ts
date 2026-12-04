@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { Body, Controller, Delete, Get, OnApplicationBootstrap, OnModuleDestroy, Options, Param, Post, Put, Req, Res, Query } from '@nestjs/common';
 import {
     applySecurityHeaders,

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 import { globMatch, matchUrl } from './url-pattern';
 /** Pure helpers for the ingest path (kept decorator-free so unit tests can import them). */
 

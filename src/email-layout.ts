@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 HULO Global Limited
 /**
  * Shared e-mail layout (0.21.0) for the e-mails this plugin sends to
  * shoppers: a 600px white card on a light grey background, the merchant's
