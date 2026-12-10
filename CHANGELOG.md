@@ -5,6 +5,12 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.1] — 2026-12-10
+
+### Security
+- Abandoned-cart reminders name only real catalogue variants: the cart snapshot comes from the public tracker, so unknown items are dropped and a cart with none left is not e-mailed (no reminder with someone else's text).
+- The store-wide opt-out list and opt-in removal are for all-channel administrators only; conversion goal writes need UpdateSettings on the goal's channel.
+
 ## [0.22.0] — 2026-12-04
 
 ### Changed
