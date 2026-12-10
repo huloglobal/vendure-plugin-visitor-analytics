@@ -327,6 +327,8 @@ export class AbandonedCartController implements OnApplicationBootstrap {
     @Allow(Permission.ReadCustomer)
     async listOptOuts(@Ctx() ctx: RequestContext, @Query('take') takeRaw?: string, @Query('skip') skipRaw?: string) {
         assertAdminApiSession(ctx);
+        // Opt-outs are store-wide (not per channel): only an administrator of every channel may read them.
+        if (readableChannels(ctx as any, Permission.ReadCustomer) !== null) throw new ForbiddenError();
         const take = Math.min(Math.max(1, parseInt(takeRaw || '50', 10) || 50), 500);
         const skip = Math.max(0, parseInt(skipRaw || '0', 10) || 0);
         const { items, total } = await this.service.listOptOuts(take, skip);
@@ -337,6 +339,8 @@ export class AbandonedCartController implements OnApplicationBootstrap {
     @Allow(Permission.UpdateCustomer)
     async removeOptOut(@Ctx() ctx: RequestContext, @Body() body: { email?: string }) {
         assertAdminApiSession(ctx);
+        // Re-subscribing an address affects every channel: all-channel administrators only.
+        if (readableChannels(ctx as any, Permission.UpdateCustomer) !== null) throw new ForbiddenError();
         const ok = await this.service.optIn(String(body?.email || ''));
         return ok ? { ok: true } : { error: 'not-found' };
     }

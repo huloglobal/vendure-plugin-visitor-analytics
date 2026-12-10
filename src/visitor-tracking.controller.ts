@@ -1304,7 +1304,7 @@ export class VisitorTrackingController implements OnApplicationBootstrap, OnModu
             return res.status(402).json(premiumFeatureError('vendure-plugin-visitor-analytics'));
         }
         const requested = Number(body?.channelId) || null;
-        const scope = scopeChannel(ctx as any, requested);
+        const scope = scopeChannel(ctx as any, requested, Permission.UpdateSettings);
         if (!scope.ok) return res.status(403).json({ error: 'Insufficient permissions for that channel' });
         const goal = cleanGoal(body || {});
         if ('error' in goal) return res.status(400).json({ error: goal.error });
@@ -1323,7 +1323,7 @@ export class VisitorTrackingController implements OnApplicationBootstrap, OnModu
         const repo = this.connection.rawConnection.getRepository(ConversionGoal);
         const row = await repo.findOne({ where: { id } });
         if (!row) return res.status(404).json({ error: 'Not found' });
-        if (!scopeChannel(ctx as any, Number(row.channelId)).ok) return res.status(403).json({ error: 'Insufficient permissions for that channel' });
+        if (!scopeChannel(ctx as any, Number(row.channelId), Permission.UpdateSettings).ok) return res.status(403).json({ error: 'Insufficient permissions for that channel' });
         const goal = cleanGoal(body || {}, { name: row.name, type: (row.type || 'page') as any, urlPattern: row.urlPattern, target: row.target || '', valueMinor: row.valueMinor, enabled: row.enabled });
         if ('error' in goal) return res.status(400).json({ error: goal.error });
         if (goal.type !== 'page' && !VisitorAnalyticsPlugin.hasPremiumAccess()) return res.status(402).json(premiumFeatureError('vendure-plugin-visitor-analytics'));
@@ -1341,7 +1341,7 @@ export class VisitorTrackingController implements OnApplicationBootstrap, OnModu
         if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: 'bad id' });
         const repo = this.connection.rawConnection.getRepository(ConversionGoal);
         const row = await repo.findOne({ where: { id } });
-        if (row && !scopeChannel(ctx as any, Number(row.channelId)).ok) return res.status(403).json({ error: 'Insufficient permissions for that channel' });
+        if (row && !scopeChannel(ctx as any, Number(row.channelId), Permission.UpdateSettings).ok) return res.status(403).json({ error: 'Insufficient permissions for that channel' });
         const result = await repo.delete({ id });
         this.tracking.invalidateGoalCache();
         return res.json({ ok: !!(result.affected && result.affected > 0) });
