@@ -28,7 +28,7 @@ export function reminderBrand(r: ReminderSettings, shop: string): EmailBrand {
 export const ADDRESS_COOLDOWN_DAYS = 7;
 
 export { reminderStepDue, composeReminder } from './reminder-mail';
-import { reminderStepDue, composeReminder } from './reminder-mail';
+import { reminderStepDue, composeReminder, bindItemsToCatalogue } from './reminder-mail';
 
 /**
  * Abandoned-cart reminder e-mails (0.20.0, premium, off until enabled in
@@ -81,6 +81,12 @@ export class CartRemindersService {
             }
             let items: any[] = [];
             try { items = JSON.parse(row.itemsJson || '[]'); } catch { items = []; }
+            items = bindItemsToCatalogue(items, await this.catalogueNames(items));
+            if (!items.length) {
+                // Nothing from the catalogue to remind about (e.g. a forged snapshot): keep the claim, send nothing.
+                Logger.warn(`reminder ${step} for cart ${row.id} not sent: no catalogue items`, loggerCtx);
+                continue;
+            }
             const shop = r.shopName || (row.channelCode && row.channelCode !== '__default_channel__' ? row.channelCode : 'our shop');
             const mail = composeReminder({ step, shop, subject: r.subject, items, totalMinor: Number(row.totalMinor) || 0, currency: row.currency || 'GBP', recoveryUrl, optOutUrl, brand: reminderBrand(r, shop) });
             try {
@@ -93,6 +99,22 @@ export class CartRemindersService {
         }
         if (sent) Logger.log(`Sent ${sent} abandoned-cart reminder(s)`, loggerCtx);
         return { sent, skipped: null };
+    }
+
+    /** Catalogue names of the (non-deleted) variants a cart snapshot names. */
+    private async catalogueNames(items: any[]): Promise<Map<number, string>> {
+        const ids = [...new Set((Array.isArray(items) ? items : []).map(i => Number(i?.variantId)).filter(n => Number.isInteger(n) && n > 0))].slice(0, 100);
+        const names = new Map<number, string>();
+        if (!ids.length) return names;
+        const rows: any[] = await this.db.query(
+            `SELECT pv.id, MAX(pvt.name) AS name FROM product_variant pv
+             JOIN product_variant_translation pvt ON pvt.\`baseId\` = pv.id
+             WHERE pv.id IN (${ids.map(() => '?').join(',')}) AND pv.\`deletedAt\` IS NULL
+             GROUP BY pv.id`,
+            ids,
+        ).catch(() => []);
+        for (const r of rows) if (r?.name) names.set(Number(r.id), String(r.name).slice(0, 120));
+        return names;
     }
 
     /** Address cooldown, then compare-and-set the cart's counter. */

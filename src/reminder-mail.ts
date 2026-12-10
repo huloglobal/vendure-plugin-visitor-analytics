@@ -59,3 +59,22 @@ export function composeReminder(input: { step: 1 | 2; shop: string; subject: str
     });
     return { subject, text, html };
 }
+
+/**
+ * Items as e-mailed: only real catalogue variants, named as in the catalogue.
+ * The cart snapshot comes from the public tracker, so its names are whatever
+ * the browser sent; without this, anyone could have the shop e-mail a
+ * "basket reminder" with their own text in it to any address they typed at
+ * checkout. Items whose variant is unknown are dropped.
+ */
+export function bindItemsToCatalogue(items: any[], names: Map<number, string>): any[] {
+    const out: any[] = [];
+    for (const i of Array.isArray(items) ? items : []) {
+        const id = Number(i?.variantId);
+        if (!Number.isInteger(id) || id <= 0) continue;
+        const name = names.get(id);
+        if (!name) continue;
+        out.push({ ...i, variantId: id, name });
+    }
+    return out;
+}
