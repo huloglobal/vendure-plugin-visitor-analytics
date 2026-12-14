@@ -29,7 +29,10 @@ import { Column, Entity, Index } from 'typeorm';
 @Index('visitor_event_session_idx', ['sessionId', 'createdAt'])
 @Index('visitor_event_customer_idx', ['customerId'])
 @Index('visitor_event_type_idx', ['type', 'createdAt'])
-@Index('visitor_event_url_idx', ['url'])
+// url is VARCHAR(2048): a full index is 8 KB in utf8mb4, over InnoDB's 3,072-byte key limit. MariaDB quietly
+// shortens such a key to a prefix, MySQL 8 refuses the table, and TypeORM cannot declare a prefix. So TypeORM
+// leaves this index alone and AbandonedCartService.ensureSchema() makes it (a prefix on MySQL / MariaDB).
+@Index('visitor_event_url_idx', { synchronize: false })
 export class VisitorEvent extends VendureEntity {
     constructor(input?: DeepPartial<VisitorEvent>) { super(input); }
 

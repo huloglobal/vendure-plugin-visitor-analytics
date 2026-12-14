@@ -28,6 +28,6 @@ export class ProductCoView {
     @Column({ type: 'int', default: 0 })
     viewsTogether!: number;
 
-    @Column({ type: 'datetime', precision: 3 })
+    @Column({ type: Date, precision: 3 })
     lastUpdated!: Date;
 }

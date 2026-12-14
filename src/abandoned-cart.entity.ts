@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
+import { getConfig } from '@vendure/core';
 import {
     Column,
     CreateDateColumn,
@@ -8,6 +9,18 @@ import {
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm';
+
+/**
+ * DEFAULT for the DATETIME(3) created / updated columns, read when TypeORM writes the DDL. Its MySQL / MariaDB
+ * default is CURRENT_TIMESTAMP(6) whatever the column's precision: MariaDB takes that, MySQL 8 refuses it
+ * ("Invalid default value"). Postgres and SQLite keep TypeORM's own defaults, so their schemas do not change.
+ */
+export function datetime3Default(): string {
+    const type = String((getConfig()?.dbConnectionOptions as any)?.type || 'mysql');
+    if (type === 'postgres' || type === 'cockroachdb') return 'now()';
+    if (/sqlite|sqljs|capacitor|cordova|expo|nativescript|react-native/.test(type)) return "datetime('now')";
+    return 'CURRENT_TIMESTAMP(3)';
+}
 
 export type AbandonedCartStatus =
     | 'abandoned'   // detected — no checkout in the abandonment window
@@ -77,19 +90,19 @@ export class AbandonedCart {
     @Column({ type: 'varchar', length: 64, nullable: true })
     emailHash!: string | null;
 
-    @Column({ type: 'datetime', precision: 3 })
+    @Column({ type: Date, precision: 3 })
     firstSnapshotAt!: Date;
 
-    @Column({ type: 'datetime', precision: 3 })
+    @Column({ type: Date, precision: 3 })
     lastSnapshotAt!: Date;
 
     /** Moment the scanner promoted the session from "active" to
      *  "abandoned" — i.e. no checkout_completed and no fresh
      *  cart_snapshot within the abandonment window. */
-    @Column({ type: 'datetime', precision: 3 })
+    @Column({ type: Date, precision: 3 })
     abandonedAt!: Date;
 
-    @Column({ type: 'datetime', precision: 3, nullable: true })
+    @Column({ type: Date, precision: 3, nullable: true })
     recoveredAt!: Date | null;
 
     /** Signed opaque token that recovers the cart on the storefront.
@@ -97,7 +110,7 @@ export class AbandonedCart {
     @Column({ type: 'varchar', length: 128, nullable: true, unique: true })
     recoveryToken!: string | null;
 
-    @Column({ type: 'datetime', precision: 3, nullable: true })
+    @Column({ type: Date, precision: 3, nullable: true })
     recoveryTokenExpiresAt!: Date | null;
 
     @Column({ type: 'varchar', length: 32, default: 'abandoned' })
@@ -127,7 +140,7 @@ export class AbandonedCart {
     /** When the cart turned into an order — set by the scanner (a
      *  `checkout_completed` event in the same session) or by the
      *  token-bound `POST /ees/recover-cart/converted` call. */
-    @Column({ type: 'datetime', precision: 3, nullable: true })
+    @Column({ type: Date, precision: 3, nullable: true })
     convertedAt!: Date | null;
 
     @Column({ type: 'int', nullable: true })
@@ -244,12 +257,13 @@ export class AbandonedCart {
     @Column({ type: 'int', default: 0 })
     emailsSent!: number;
 
-    @Column({ type: 'datetime', precision: 3, nullable: true })
+    @Column({ type: Date, precision: 3, nullable: true })
     lastEmailAt!: Date | null;
 
-    @CreateDateColumn({ precision: 3 })
+    @CreateDateColumn({ precision: 3, default: datetime3Default })
     createdAt!: Date;
 
-    @UpdateDateColumn({ precision: 3 })
+    // ON UPDATE is MySQL / MariaDB only; its precision must match the column's too.
+    @UpdateDateColumn({ precision: 3, default: datetime3Default, onUpdate: 'CURRENT_TIMESTAMP(3)' })
     updatedAt!: Date;
 }

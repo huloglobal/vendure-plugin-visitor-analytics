@@ -157,6 +157,16 @@ export class AbandonedCartService implements OnApplicationBootstrap {
                 UNIQUE INDEX abandoned_cart_opt_out_hash_uniq (emailHash)
             )
         `);
+        await this.ensureEventUrlIndex(conn);
+    }
+
+    /** visitor_event.url's index (see the entity): a 255-character prefix on MySQL / MariaDB, whole elsewhere. */
+    private async ensureEventUrlIndex(conn: ReturnType<typeof adapterFor>): Promise<void> {
+        const type = String((this.connection.rawConnection.options as any)?.type || '');
+        const mysqlFamily = type === 'mysql' || type === 'mariadb' || type === 'aurora-mysql';
+        await conn.query(mysqlFamily
+            ? 'CREATE INDEX IF NOT EXISTS visitor_event_url_idx ON visitor_event (url(255))'
+            : 'CREATE INDEX IF NOT EXISTS visitor_event_url_idx ON visitor_event (url)');
     }
 
     /** `abandoned_cart` is a TypeORM entity table, so on Postgres its columns are

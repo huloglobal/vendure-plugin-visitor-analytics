@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
 import { mergeConfig, TransactionalConnection } from '@vendure/core';
-import { createTestEnvironment, MysqlInitializer, registerInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
+import { adapterFor } from '@huloglobal/vendure-licence-sdk';
 import { VisitorAnalyticsPlugin } from '../src/plugin';
 import { GoalsService } from '../src/goals.service';
 import { AbandonedCartService } from '../src/abandoned-cart.service';
@@ -12,18 +14,15 @@ import { CartRemindersService } from '../src/cart-reminders.service';
  * 0.20.0 parity on MariaDB (the report SQL is MySQL-flavoured; sql.js cannot run it):
  *   VA_E2E_DB_HOST VA_E2E_DB_PORT VA_E2E_DB_USER VA_E2E_DB_PASS
  */
-const DB = process.env.VA_E2E_DB_HOST
-    ? { host: process.env.VA_E2E_DB_HOST, port: Number(process.env.VA_E2E_DB_PORT || 3306), username: process.env.VA_E2E_DB_USER || 'root', password: process.env.VA_E2E_DB_PASS || '' }
-    : null;
+const DB = e2eDatabase({ legacyPrefix: 'VA' });
 const PORT = 3172;
 const BASE = `http://localhost:${PORT}`;
-const run = DB ? describe : describe.skip;
+const run = DB.describe;
 
-run('@huloglobal/vendure-plugin-visitor-analytics 0.20.0 (MariaDB)', () => {
-    registerInitializer('mysql', new MysqlInitializer());
+run(`@huloglobal/vendure-plugin-visitor-analytics 0.20.0 (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
         apiOptions: { port: PORT },
-        dbConnectionOptions: { type: 'mysql' as const, host: DB?.host, port: DB?.port, username: DB?.username, password: DB?.password, database: 'hulo_va_e2e', synchronize: true },
+        dbConnectionOptions: DB.dbConnectionOptions,
         plugins: [VisitorAnalyticsPlugin.init({ publicBaseUrl: BASE, honorDoNotTrack: true, rateLimit: { capacity: 10_000, windowMs: 60_000 }, abandonment: { windowMinutes: 0 } })],
     });
     const { server, adminClient } = createTestEnvironment(config);
@@ -35,7 +34,7 @@ run('@huloglobal/vendure-plugin-visitor-analytics 0.20.0 (MariaDB)', () => {
     }, 120_000);
     afterAll(async () => { premium?.mockRestore(); await server.destroy(); });
 
-    const db = () => (server as any).app.get(TransactionalConnection).rawConnection;
+    const db = () => adapterFor((server as any).app.get(TransactionalConnection).rawConnection);
     const auth = () => { const t = (adminClient as any).getAuthToken?.() as string | undefined; return { 'content-type': 'application/json', ...(t ? { authorization: `Bearer ${t}` } : {}) }; };
     const track = (body: any, headers: Record<string, string> = {}) => fetch(`${BASE}/ees/track`, { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) e2e', ...headers }, body: JSON.stringify(body) });
     const vid = (n: number) => n.toString(16).padStart(32, 'a');
@@ -133,7 +132,9 @@ run('@huloglobal/vendure-plugin-visitor-analytics 0.20.0 (MariaDB)', () => {
             await track({ visitorId: vid(32), sessionId: vid(33), events: [{ type: 'pageview', url: '/products/x' }, snap('typed@example.test')] });
             await new Promise(r => setTimeout(r, 1100));
             await ((server as any).app.get(AbandonedCartService) as AbandonedCartService).scan();
-            const rows: any[] = await db().query(`SELECT email, \`emailVerified\`, \`emailSource\` FROM abandoned_cart ORDER BY email`);
+            // A boolean column reads 1 / 0 on MySQL and MariaDB, true / false on Postgres.
+            const rows: any[] = (await db().query(`SELECT email, \`emailVerified\`, \`emailSource\` FROM abandoned_cart ORDER BY email`))
+                .map((r: any) => ({ ...r, emailVerified: Number(r.emailVerified) }));
             expect(rows.find(r => r.email === 'verified@example.test')).toMatchObject({ emailVerified: 1, emailSource: 'checkout' });
             expect(rows.find(r => r.email === 'typed@example.test')).toMatchObject({ emailVerified: 0, emailSource: 'snapshot' });
             // Reminders are off by default, and need SMTP when on.

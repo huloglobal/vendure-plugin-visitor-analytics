@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 HULO Global Limited
 import { mergeConfig, TransactionalConnection } from '@vendure/core';
-import { createTestEnvironment, registerInitializer, SqljsInitializer, testConfig } from '@vendure/testing';
+import { createTestEnvironment, testConfig } from '@vendure/testing';
 import gql from 'graphql-tag';
 import * as path from 'path';
 import { initialData } from '../../../e2e-shared/initial-data';
+import { e2eDatabase } from '../../../e2e-shared/db';
 import { VisitorEvent } from '../src/visitor-event.entity';
+import { AbandonedCart } from '../src/abandoned-cart.entity';
 import { VisitorAnalyticsPlugin } from '../src/plugin';
 
-registerInitializer('sqljs', new SqljsInitializer(path.join(__dirname, '__data__')));
+const DB = e2eDatabase({ sqljsDataDir: path.join(__dirname, '__data__') });
 
 const PORT = 3162;
 const BASE = `http://localhost:${PORT}`;
@@ -20,8 +22,9 @@ const BASE = `http://localhost:${PORT}`;
  *  - the public recover-cart limiter keys on the same client IP as the
  *    ingest limiter (the host's `trustedIpHeaders`), not on the proxy.
  */
-describe('@huloglobal/vendure-plugin-visitor-analytics — security', () => {
+DB.describe(`@huloglobal/vendure-plugin-visitor-analytics — security (${DB.label})`, () => {
     const config = mergeConfig(testConfig, {
+        dbConnectionOptions: DB.dbConnectionOptions,
         apiOptions: { port: PORT },
         plugins: [
             VisitorAnalyticsPlugin.init({
@@ -67,12 +70,13 @@ describe('@huloglobal/vendure-plugin-visitor-analytics — security', () => {
             ev(1, 'a'.repeat(32), '/channel-one-secret'),
             ev(ch2Id, 'b'.repeat(32), '/channel-two-page'),
         ]);
-        await conn.rawConnection.query(
-            `INSERT INTO abandoned_cart (visitorId, sessionId, channelId, currency, totalMinor, itemCount, itemsJson, email,
-                 status, abandonedAt, firstSnapshotAt, lastSnapshotAt, notificationSent, createdAt, updatedAt)
-             VALUES ('${'a'.repeat(32)}', 'sess-one', 1, 'GBP', 9900, 1, '[]', 'one@victim.test', 'abandoned',
-                 datetime('now'), datetime('now'), datetime('now'), 0, datetime('now'), datetime('now'))`,
-        );
+        // Through the repository: TypeORM writes the dates and quotes the camelCase columns for each engine.
+        const now = new Date();
+        await conn.rawConnection.getRepository(AbandonedCart).insert({
+            visitorId: 'a'.repeat(32), sessionId: 'sess-one', channelId: 1, currency: 'GBP', totalMinor: 9900, itemCount: 1,
+            itemsJson: '[]', email: 'one@victim.test', status: 'abandoned', abandonedAt: now, firstSnapshotAt: now,
+            lastSnapshotAt: now, notificationSent: false,
+        } as any);
 
         await adminClient.asUserWithCredentials('ch2@test', 'ch2pass');
         adminClient.setChannelToken('second-token');
@@ -112,7 +116,7 @@ describe('@huloglobal/vendure-plugin-visitor-analytics — security', () => {
         const lb = await list.json();
         expect(JSON.stringify(lb)).not.toContain('one@victim.test');
         const conn = server.app.get(TransactionalConnection);
-        const [{ id }] = await conn.rawConnection.query(`SELECT id FROM abandoned_cart WHERE sessionId = 'sess-one'`);
+        const { id } = await conn.rawConnection.getRepository(AbandonedCart).findOneByOrFail({ sessionId: 'sess-one' });
         const detail = await (await adminClient.fetch(`${BASE}/ees/abandoned-carts/${id}`)).json();
         expect(JSON.stringify(detail)).not.toContain('one@victim.test');
         const link = await (await adminClient.fetch(`${BASE}/ees/abandoned-carts/${id}/recovery-link`, { method: 'POST', body: '{}' })).json();
