@@ -5,6 +5,17 @@ documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project
 adheres to [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.2] — 2026-12-14
+
+### Fixed
+- **PostgreSQL.** The plugin could not start on PostgreSQL: the `abandoned_cart` and `product_co_view` entities declared `datetime` columns, a type TypeORM's PostgreSQL driver does not have. They are declared as dates now: still `DATETIME(3)` on MySQL and MariaDB, `TIMESTAMP(3)` on PostgreSQL.
+- **MySQL 8.** `visitor_event.url` is a VARCHAR(2048), and a full index on it (`visitor_event_url_idx`) is over InnoDB's 3,072-byte key limit: MariaDB quietly shortens such a key, MySQL 8 refuses it ("Specified key was too long"), so on MySQL 8 Vendure did not start with `synchronize` on, and a generated migration failed. TypeORM no longer manages that index; the plugin creates it at start-up when it is missing, on the first 255 characters on MySQL and MariaDB and on the whole column on PostgreSQL. An existing index is kept.
+- **MySQL 8.** `abandoned_cart.createdAt` and `updatedAt` are `DATETIME(3)`, but TypeORM gave them `DEFAULT CURRENT_TIMESTAMP(6)`, which MySQL 8 refuses ("Invalid default value"). The default and `ON UPDATE` are `CURRENT_TIMESTAMP(3)` now. On MariaDB a migration generated against an existing database shows this default change once; it is harmless.
+- Needs `@huloglobal/vendure-licence-sdk` 0.16.1 or later (MySQL 8 support; ids as numbers on PostgreSQL).
+
+### Changed
+- Checked on MySQL 8.4, MariaDB 12 and PostgreSQL 17: the full end-to-end suite passes on each, as a fresh install and as an upgrade from 0.22.1 and 0.19.6.
+
 ## [0.22.1] — 2026-12-10
 
 ### Security
