@@ -35,3 +35,10 @@ updates:
       # moving to it needs test changes, done by hand.
       - dependency-name: vitest
         update-types: ['version-update:semver-major']
+      # Vendure is pinned exactly and moved by hand, in step across the ten
+      # plugins, the monorepo's @vendure/testing and the shop: a bump here alone
+      # would leave the monorepo with two copies of @vendure/core.
+      - dependency-name: '@vendure/*'
+      # 4.x needs Node.js 22+ (3.x: 18+), which would raise this plugin's floor.
+      - dependency-name: geolite2-redist
+        update-types: ['version-update:semver-major']
