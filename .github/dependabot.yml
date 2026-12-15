@@ -31,10 +31,6 @@ updates:
       # 2.x moves from MIT to AGPL-3.0-or-later and changes the API.
       - dependency-name: ua-parser-js
         update-types: ['version-update:semver-major']
-      # vitest 5's transform breaks the plugin decorators in two suites;
-      # moving to it needs test changes, done by hand.
-      - dependency-name: vitest
-        update-types: ['version-update:semver-major']
       # Vendure is pinned exactly and moved by hand, in step across the ten
       # plugins, the monorepo's @vendure/testing and the shop: a bump here alone
       # would leave the monorepo with two copies of @vendure/core.
