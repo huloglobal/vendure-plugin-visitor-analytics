@@ -30,7 +30,7 @@
   },
   "dependencies": {
     "@maxmind/geoip2-node": "^5.0.0",
-    "geolite2-redist": "^3.1.4",
+    "geolite2-redist": "^4.0.0",
     "graphql-tag": "^2.12.7",
     "ua-parser-js": "^1.0.41",
     "@huloglobal/vendure-licence-sdk": "^0.16.1"
@@ -43,11 +43,11 @@
   },
   "devDependencies": {
     "@nestjs/common": "^12.0.1",
-    "@vendure/core": "3.8.2",
+    "@vendure/core": "3.8.3",
     "typeorm": "^0.3.31",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9",
-    "nodemailer": "^6.10.1"
+    "nodemailer": "^10.6.6"
   },
   "keywords": [
     "vendure",
