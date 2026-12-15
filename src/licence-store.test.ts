@@ -16,8 +16,9 @@ import { VisitorTrackingController } from './visitor-tracking.controller';
  */
 
 // TypeORM reads the entities' column types from decorator metadata, which
-// vitest's esbuild transform does not emit. These paths use raw SQL only, so
-// plain classes stand in for the entities.
+// vitest 2's esbuild transform does not emit (the monorepo still resolves
+// vitest 2). These paths use raw SQL only, so plain classes stand in for the
+// entities.
 vi.mock('./visitor-event.entity', () => ({ VisitorEvent: class VisitorEvent {} }));
 vi.mock('./conversion-goal.entity', () => ({ ConversionGoal: class ConversionGoal {} }));
 vi.mock('./abandoned-cart.entity', () => ({ AbandonedCart: class AbandonedCart {} }));

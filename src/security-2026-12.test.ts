@@ -7,9 +7,10 @@ vi.mock('./conversion-goal.entity', () => ({ ConversionGoal: class ConversionGoa
 vi.mock('./abandoned-cart.entity', () => ({ AbandonedCart: class AbandonedCart {} }));
 vi.mock('./product-co-view.entity', () => ({ ProductCoView: class ProductCoView {} }));
 
+// The plugin first, as index.ts loads it (see no-store.test.ts).
+import { VisitorAnalyticsPlugin } from './plugin';
 import { AbandonedCartController } from './abandoned-cart.controller';
 import { VisitorTrackingController } from './visitor-tracking.controller';
-import { VisitorAnalyticsPlugin } from './plugin';
 import { bindItemsToCatalogue, composeReminder } from './reminder-mail';
 
 afterEach(() => vi.restoreAllMocks());

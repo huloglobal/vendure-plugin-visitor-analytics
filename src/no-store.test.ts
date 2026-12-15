@@ -2,8 +2,12 @@
 // Copyright (C) 2026 HULO Global Limited
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { AbandonedCartController } from './abandoned-cart.controller';
+// The plugin first, as index.ts loads it. vitest 5 emits decorator metadata, so
+// the controller's import of AbandonedCartService stays, and that service imports
+// the plugin: entering at the controller decorated the plugin class before
+// AbandonedCartService existed.
 import { VisitorAnalyticsPlugin } from './plugin';
+import { AbandonedCartController } from './abandoned-cart.controller';
 import { VisitorTrackingController } from './visitor-tracking.controller';
 
 /**
@@ -13,8 +17,9 @@ import { VisitorTrackingController } from './visitor-tracking.controller';
  */
 
 // TypeORM reads the entities' column types from decorator metadata, which
-// vitest's esbuild transform does not emit. The exports use raw SQL only, so
-// plain classes stand in for the entities.
+// vitest 2's esbuild transform does not emit (the monorepo still resolves
+// vitest 2). The exports use raw SQL only, so plain classes stand in for the
+// entities.
 vi.mock('./visitor-event.entity', () => ({ VisitorEvent: class VisitorEvent {} }));
 vi.mock('./conversion-goal.entity', () => ({ ConversionGoal: class ConversionGoal {} }));
 vi.mock('./abandoned-cart.entity', () => ({ AbandonedCart: class AbandonedCart {} }));
