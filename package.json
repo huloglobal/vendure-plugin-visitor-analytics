@@ -47,7 +47,7 @@
     "typeorm": "^0.3.31",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2",
-    "nodemailer": "^10.6.6"
+    "nodemailer": "^11.4.1"
   },
   "keywords": [
     "vendure",
